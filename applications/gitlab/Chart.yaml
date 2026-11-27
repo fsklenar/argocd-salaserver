@@ -1,11 +1,11 @@
 apiVersion: v2
 name: gitlab
 type: application
-version: v19.5.9
+version: v19.6.2
 
 dependencies:
   - name: gitlab
-    version: 10.5.11
+    version: 10.6.3
     repository: https://charts.gitlab.io/
   - name: garage
     version: 1.0.0
