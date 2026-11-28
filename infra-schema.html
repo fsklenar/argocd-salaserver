@@ -647,7 +647,7 @@
     <div class="env-label">Environment 01</div>
     <div class="env-title">Kubernetes Cluster</div>
     <div class="env-desc">Private · On-Premise / Bare Metal · LAN access only</div>
-    <div class="tunnel-badge-value">Environment is NOT connected to Wireguard VPN - no access from Internet</div><div></br></div>
+    <div class="tunnel-badge-value">Not exposed directly to Internet · public apps via Cloudflare Tunnel · private apps via Tailscale</div><div></br></div>
 
     <!-- Control Plane -->
     <div class="node node-control">
@@ -695,6 +695,23 @@
       <div class="node-tags">
         <span class="tag tag-orange">Outbound only</span>
         <span class="tag tag-orange">QUIC / HTTP2 :7844</span>
+        <span class="tag tag-blue">→ Gateway API :443</span>
+      </div>
+    </div>
+
+    <!-- tailscale -->
+    <div class="service-card wireguard" style="margin-top:10px; margin-bottom:0;">
+      <div class="node-header">
+        <div class="node-icon">🔒</div>
+        <div>
+          <div class="node-name">Tailscale</div>
+          <div class="node-role">Subnet Router / Operator · in cluster</div>
+        </div>
+        <div class="dot dot-green" style="margin-left:auto;"></div>
+      </div>
+      <div class="node-tags">
+        <span class="tag tag-purple">Outbound only</span>
+        <span class="tag tag-purple">Tailnet member</span>
         <span class="tag tag-blue">→ Gateway API :443</span>
       </div>
     </div>
@@ -803,8 +820,8 @@
       <div class="tunnel-badge-value" style="color:#fdba74;">Outbound · :443</div>
     </div>
     <div class="tunnel-badge">
-      <div class="tunnel-badge-title">SSH Tunnel (WireGuard)</div>
-      <div class="tunnel-badge-value">Port 8043</div>
+      <div class="tunnel-badge-title">Tailscale Tailnet</div>
+      <div class="tunnel-badge-value">WireGuard-based · P2P / DERP</div>
     </div>
     <div class="tunnel-line"></div>
     <!-- <div class="internet-bubble">🌐 Internet</div>
@@ -815,7 +832,7 @@
   <div class="env env-pub">
     <div class="env-label">Environment 02</div>
     <div class="env-title">Public Edge</div>
-    <div class="env-desc">Cloudflare Network · VPS for WireGuard only</div>
+    <div class="env-desc">Cloudflare Network · Tailscale Tailnet · No public server</div>
 
     <!-- Cloudflare Tunnel -->
     <div class="service-card cloudflare">
@@ -849,43 +866,33 @@
       </div>
     </div>
 
-    <!-- WireGuard -->
+    <!-- Tailscale -->
     <div class="service-card wireguard">
       <div class="node-header">
         <div class="node-icon" style="background:rgba(139,92,246,0.15);">🔒</div>
         <div>
-          <div class="node-name">WireGuard</div>
-          <div class="node-role">VPN · Secure Overlay Network</div>
+          <div class="node-name">Tailscale</div>
+          <div class="node-role">Mesh VPN · Secure Overlay Network</div>
         </div>
         <div class="dot dot-green" style="margin-left:auto;"></div>
       </div>
       <div class="node-tags">
-        <span class="tag tag-purple">UDP</span>
+        <span class="tag tag-purple">WireGuard-based</span>
         <span class="tag tag-purple">Peer-to-Peer</span>
-        <span class="tag tag-purple">Encrypted Tunnel</span>
+        <span class="tag tag-purple">MagicDNS</span>
       </div>
       <div style="font-size:0.68rem; color:var(--text-muted); margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
-        → For applications restricted to users connected via the WireGuard VPN.
+        → For applications restricted to users connected to the Tailscale tailnet.
       </div>
       <div style="font-size:0.68rem; color:var(--text-muted); margin-top:5px; padding-top:5px;">
-       Traffic is forwarded directly via SSH tunnel on :8043 to K8S Gateway API
+       Traffic goes through the tailnet directly to the Tailscale node in K8S, then to Gateway API :443 - no VPS needed
       </div>
       <div style="font-size:0.68rem; color:var(--text-muted); margin-top:5px; padding-top:5px;">
-       DNS A record: <span style="font-size:0.68rem; color:var(--accent-yellow);">10.8.0.1 (VPN IP)</span>
+       DNS A record: <span style="font-size:0.68rem; color:var(--accent-yellow);">100.x.y.z (Tailscale IP)</span>
       </div>
       <div style="font-size:0.68rem; color:var(--text-muted); margin-top:5px; padding-top:5px;">
-       Example: https://headlamp.vpn.linuxadmin.eu - <span style="font-size:0.68rem; color:var(--accent-yellow);">A record: 10.8.0.1</span>
+       Example: https://headlamp.vpn.linuxadmin.eu - <span style="font-size:0.68rem; color:var(--accent-yellow);">A record: 100.x.y.z</span>
       </div>
-
-    </div>
-
-    <!-- SSH Tunnel endpoint info -->
-    <div style="background:rgba(245,158,11,0.06); border:1px solid rgba(245,158,11,0.18); border-radius:8px; padding:12px 14px; margin-top:4px;">
-      <div style="font-size:0.62rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.12em; margin-bottom:6px;">SSH Tunnel Endpoint</div>
-      <div style="font-size:0.78rem; color:var(--accent-yellow);">
-        K8S :8043 → <strong>localhost:8043</strong>
-      </div>
-      <div style="font-size:0.65rem; color:var(--text-muted); margin-top:4px;">Forwarded from K8S control plane · 192.168.0.202</div>
     </div>
   </div>
 
@@ -961,19 +968,15 @@
   </div>
   <div class="legend-item">
     <div class="legend-line" style="background:linear-gradient(90deg,#3b82f6,#8b5cf6,#10b981);"></div>
-    SSH Tunnel · Port 8043 (WireGuard)
+    Tunnel / Tailnet Connection
   </div>
   <div class="legend-item">
     <div class="legend-line" style="background:var(--accent-purple);"></div>
-    WireGuard VPN
+    Tailscale VPN
   </div>
   <div class="legend-item">
     <span class="tag tag-blue" style="margin:0;">192.168.0.202</span>
     Control Plane IP
-  </div>
-  <div class="legend-item">
-    <span class="tag tag-yellow" style="margin:0;">:8043</span>
-    Gateway API Port
   </div>
   <div class="legend-item">
     <span class="tag tag-amber" style="margin:0;">🔐</span>
