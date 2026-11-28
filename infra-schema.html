@@ -15,6 +15,7 @@
     --accent-green: #10b981;
     --accent-yellow: #f59e0b;
     --accent-purple: #8b5cf6;
+    --accent-orange: #f6821f;
     --text: #e2e8f0;
     --text-muted: #64748b;
     --text-dim: #94a3b8;
@@ -286,6 +287,7 @@
   .tag-cyan { background: rgba(6,182,212,0.1); color: #67e8f9; border-color: rgba(6,182,212,0.2); }
   .tag-green { background: rgba(16,185,129,0.1); color: #6ee7b7; border-color: rgba(16,185,129,0.2); }
   .tag-yellow { background: rgba(245,158,11,0.1); color: #fcd34d; border-color: rgba(245,158,11,0.2); }
+  .tag-orange { background: rgba(246,130,31,0.1); color: #fdba74; border-color: rgba(246,130,31,0.25); }
   .tag-purple { background: rgba(139,92,246,0.1); color: #c4b5fd; border-color: rgba(139,92,246,0.2); }
 
   /* Control plane special */
@@ -361,7 +363,8 @@
     padding: 14px 16px;
     margin-bottom: 10px;
   }
-  .service-card.haproxy { border-color: rgba(16,185,129,0.3); }
+  .service-card.cloudflare { border-color: rgba(246,130,31,0.4); }
+  .service-card.cloudflare .node-icon { background: rgba(246,130,31,0.15); }
   .service-card.wireguard { border-color: rgba(139,92,246,0.3); }
   .service-card .node-icon { background: rgba(16,185,129,0.15); }
   .service-card.wireguard .node-icon { background: rgba(139,92,246,0.15); }
@@ -422,6 +425,7 @@
     letter-spacing: 0.12em;
     margin-bottom: 3px;
   }
+  .tunnel-badge + .tunnel-badge { margin-top: 0; }
   .tunnel-badge-value {
     font-size: 0.72rem;
     color: #c4b5fd;
@@ -678,6 +682,23 @@
       <div class="dot dot-blue"></div>
     </div>
 
+    <!-- cloudflared -->
+    <div class="service-card cloudflare" style="margin-top:14px; margin-bottom:0;">
+      <div class="node-header">
+        <div class="node-icon">☁</div>
+        <div>
+          <div class="node-name">cloudflared</div>
+          <div class="node-role">Cloudflare Tunnel Connector · Deployment in cluster</div>
+        </div>
+        <div class="dot dot-green" style="margin-left:auto;"></div>
+      </div>
+      <div class="node-tags">
+        <span class="tag tag-orange">Outbound only</span>
+        <span class="tag tag-orange">QUIC / HTTP2 :7844</span>
+        <span class="tag tag-blue">→ Gateway API :443</span>
+      </div>
+    </div>
+
     <div style="height:20px;"></div>
 
     <!-- Worker Nodes -->
@@ -777,8 +798,12 @@
 
   <!-- ═══════════════ TUNNEL CONNECTOR ═══════════════ -->
   <div class="connector">
+    <div class="tunnel-badge" style="border-color:rgba(246,130,31,0.4); background:rgba(246,130,31,0.1);">
+      <div class="tunnel-badge-title">Cloudflare Tunnel</div>
+      <div class="tunnel-badge-value" style="color:#fdba74;">Outbound · :443</div>
+    </div>
     <div class="tunnel-badge">
-      <div class="tunnel-badge-title">SSH Tunnel</div>
+      <div class="tunnel-badge-title">SSH Tunnel (WireGuard)</div>
       <div class="tunnel-badge-value">Port 8043</div>
     </div>
     <div class="tunnel-line"></div>
@@ -789,36 +814,39 @@
   <!-- ═══════════════ PUBLIC SERVER ═══════════════ -->
   <div class="env env-pub">
     <div class="env-label">Environment 02</div>
-    <div class="env-title">Public Virtual Server</div>
-    <div class="env-desc">Public IP · Cloud / VPS</div>
+    <div class="env-title">Public Edge</div>
+    <div class="env-desc">Cloudflare Network · VPS for WireGuard only</div>
 
-    <!-- HAProxy -->
-    <div class="service-card haproxy">
+    <!-- Cloudflare Tunnel -->
+    <div class="service-card cloudflare">
       <div class="node-header">
-        <div class="node-icon" style="background:rgba(16,185,129,0.15);">⇄</div>
+        <div class="node-icon">☁</div>
         <div>
-          <div class="node-name">HAProxy</div>
-          <div class="node-role">Load Balancer · Reverse Proxy</div>
+          <div class="node-name">Cloudflare Tunnel</div>
+          <div class="node-role">Edge Proxy · Zero Trust Tunnel</div>
         </div>
         <div class="dot dot-green" style="margin-left:auto;"></div>
       </div>
       <div class="node-tags">
-        <span class="tag tag-green">TCP / HTTP</span>
+        <span class="tag tag-orange">HTTP / HTTPS</span>
         <span class="tag tag-yellow">:80 · :443</span>
+        <span class="tag tag-orange">Proxied</span>
       </div>
       <div style="font-size:0.68rem; color:var(--text-muted); margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
-        → Forwards every traffic from ports 80/443 to K8S Gateway API via SSH tunnel on :8043
+        → Cloudflare edge receives traffic on ports 80/443 and forwards it through the tunnel (opened outbound by <span style="color:var(--accent-yellow);">cloudflared</span> in K8S) to Gateway API :443
       </div>
       <div style="font-size:0.68rem; color:var(--text-muted); margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
         → For applications accessible publicly from Internet
       </div>
-      <div style="font-size:0.68rem; color:var(--text-muted); margin-top:5px; padding-top:5px;">
-       DNS A record: <span style="font-size:0.68rem; color:var(--accent-yellow);">public IP of VPS</span>
+      <div style="font-size:0.68rem; color:var(--text-muted); margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+        → No public server, no public IP and no inbound firewall ports needed
       </div>
       <div style="font-size:0.68rem; color:var(--text-muted); margin-top:5px; padding-top:5px;">
-       Example: https://it-tools.linuxadmin.eu - <span style="font-size:0.68rem; color:var(--accent-yellow);">A record: 168.119.177.101</span>
+       DNS record: <span style="font-size:0.68rem; color:var(--accent-yellow);">CNAME → &lt;tunnel-id&gt;.cfargotunnel.com (proxied)</span>
       </div>
-
+      <div style="font-size:0.68rem; color:var(--text-muted); margin-top:5px; padding-top:5px;">
+       Example: https://it-tools.linuxadmin.eu - <span style="font-size:0.68rem; color:var(--accent-yellow);">CNAME: &lt;tunnel-id&gt;.cfargotunnel.com</span>
+      </div>
     </div>
 
     <!-- WireGuard -->
@@ -840,7 +868,7 @@
         → For applications restricted to users connected via the WireGuard VPN.
       </div>
       <div style="font-size:0.68rem; color:var(--text-muted); margin-top:5px; padding-top:5px;">
-       Traffic is forwarded to <span style="font-size:0.68rem; color:var(--accent-yellow);">HAProxy</span> and then via SSH tunnel to K8S Gateway API
+       Traffic is forwarded directly via SSH tunnel on :8043 to K8S Gateway API
       </div>
       <div style="font-size:0.68rem; color:var(--text-muted); margin-top:5px; padding-top:5px;">
        DNS A record: <span style="font-size:0.68rem; color:var(--accent-yellow);">10.8.0.1 (VPN IP)</span>
@@ -911,11 +939,11 @@
         <div class="node-tags">
           <span class="tag tag-green">Any IP</span>
           <span class="tag tag-green">HTTPS</span>
-          <span class="tag tag-blue">Via HAProxy</span>
+          <span class="tag tag-orange">Via Cloudflare</span>
         </div>
         <div class="lan-client-note" style="color: var(--text-muted);">
-          → Connects via public DNS → HAProxy :443<br>
-          Traffic forwarded through SSH tunnel to Gateway API
+          → Connects via public DNS → Cloudflare edge :443<br>
+          Traffic forwarded through Cloudflare Tunnel to Gateway API
         </div>
       </div>
     </div>
@@ -928,8 +956,12 @@
     Node Online
   </div>
   <div class="legend-item">
+    <div class="legend-line" style="background:var(--accent-orange);"></div>
+    Cloudflare Tunnel · Outbound from cloudflared
+  </div>
+  <div class="legend-item">
     <div class="legend-line" style="background:linear-gradient(90deg,#3b82f6,#8b5cf6,#10b981);"></div>
-    SSH Tunnel · Port 8043
+    SSH Tunnel · Port 8043 (WireGuard)
   </div>
   <div class="legend-item">
     <div class="legend-line" style="background:var(--accent-purple);"></div>
