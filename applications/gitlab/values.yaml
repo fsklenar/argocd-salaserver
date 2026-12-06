@@ -76,6 +76,8 @@ gitlab:
   installCertmanager: false
   certmanager:
     installCRDs: false
+    config:
+      enableGatewayAPI: false
   certmanager-issuer:
     email: frantisek.sklenar@gmail.com
   nginx-ingress:
