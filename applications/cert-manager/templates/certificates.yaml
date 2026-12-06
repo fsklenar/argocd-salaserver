@@ -18,6 +18,10 @@ metadata:
   namespace: kube-system
 spec:
   secretName: wild-linuxadmin-eu-tls-secret
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
   issuerRef:
     name: letsencrypt-prod
     kind: ClusterIssuer
@@ -31,6 +35,10 @@ metadata:
   namespace: kube-system
 spec:
   secretName: wild-vpn-linuxadmin-eu-tls-secret
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
   issuerRef:
     name: letsencrypt-prod
     kind: ClusterIssuer
@@ -40,12 +48,46 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: proxy-linuxadmin-eu-tls
+  name: wild-linuxadmin-eu-tls
   namespace: kube-system
 spec:
-  secretName: proxy-linuxadmin-eu-tls-secret
+  secretName: wild-linuxadmin-eu-tls-secret
+  privateKey:
+    algorithm: RSA
+    size: 3072
+    rotationPolicy: Always
   issuerRef:
     name: letsencrypt-prod
     kind: ClusterIssuer
   dnsNames:
-    - "proxy.linuxadmin.eu"
+    - "*.linuxadmin.eu"
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wild-vpn-linuxadmin-eu-tls
+  namespace: kube-system
+spec:
+  secretName: wild-vpn-linuxadmin-eu-tls-secret
+  privateKey:
+    algorithm: RSA
+    size: 3072
+    rotationPolicy: Always
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - "*.vpn.linuxadmin.eu"
+# ---
+# apiVersion: cert-manager.io/v1
+# kind: Certificate
+# metadata:
+#   name: proxy-linuxadmin-eu-tls
+#   namespace: kube-system
+# spec:
+#   secretName: proxy-linuxadmin-eu-tls-secret
+#   issuerRef:
+#     name: letsencrypt-prod
+#     kind: ClusterIssuer
+#   dnsNames:
+#     - "proxy.linuxadmin.eu"
