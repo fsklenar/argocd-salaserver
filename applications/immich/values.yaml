@@ -39,5 +39,5 @@ immich:
         enabled: true
         type: persistentVolumeClaim
         size: 1Gi
-        accessMode: ReadWriteMany
+        accessMode: ReadWriteOnce
         storageClass: local-path
