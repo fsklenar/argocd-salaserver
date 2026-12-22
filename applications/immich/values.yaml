@@ -16,8 +16,8 @@ immich:
                 secretKeyRef:
                   name: immich-postgres-secret
                   key: db-password
-          image:
-            tag: v3.4.2
+         image:
+           tag: v4.0.1
 
   immich:
     metrics:
@@ -29,9 +29,15 @@ immich:
       backup:
         database:
           enabled: true
-          cronExpression: "5 23 * * *"   # daily at 2 AM
-          keepLastAmount: 3            # how many backups to retain
+          cronExpression: "5 23 * * *"
+          keepLastAmount:
 
   server:
     enabled: true
-
+    persistence:
+      cache:
+        enabled: true
+        type: persistentVolumeClaim
+        size: 1Gi
+        accessMode: ReadWriteMany
+        storageClass: local-path
