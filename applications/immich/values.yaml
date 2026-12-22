@@ -16,8 +16,8 @@ immich:
                 secretKeyRef:
                   name: immich-postgres-secret
                   key: db-password
-         image:
-           tag: v4.0.1
+         # image:
+         #   tag: v4.0.1
 
   immich:
     metrics:
