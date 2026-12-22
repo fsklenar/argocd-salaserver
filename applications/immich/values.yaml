@@ -34,10 +34,10 @@ immich:
 
   server:
     enabled: true
-    persistence:
-      cache:
-        enabled: true
-        type: persistentVolumeClaim
-        size: 1Gi
-        accessMode: ReadWriteOnce
-        storageClass: local-path
+    # persistence:
+    #   cache:
+    #     enabled: true
+    #     type: persistentVolumeClaim
+    #     size: 1Gi
+    #     accessMode: ReadWriteOnce
+    #     storageClass: local-path
