@@ -31,7 +31,7 @@ spec:
             memory: "512Mi"
         volumeMounts:
           - name: data-volume
-            mountPath: /usr/share/nginx/html/speed
+            mountPath: /usr/share/nginx/html
         imagePullPolicy: Always
 
 ---
