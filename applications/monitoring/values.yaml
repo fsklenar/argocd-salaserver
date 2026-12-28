@@ -21,6 +21,12 @@ kube-prometheus-stack:
             name: cilium-gateway-https
             namespace: kube-system
     prometheusSpec:
+      additionalScrapeConfigs:
+        - job_name: kvm-host
+          static_configs:
+            - targets: ["192.168.0.201:9100"]
+              labels:
+                instance: kvm-host
       retention: 30d
       storageSpec:
         volumeClaimTemplate:
